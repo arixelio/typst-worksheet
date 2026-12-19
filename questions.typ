@@ -1,4 +1,5 @@
 #import "template.typ": *
+#show: editions
 
 #align(center)[一元微积分综合练习　·　建议用时 60 分钟　·　满分 100 分]
 

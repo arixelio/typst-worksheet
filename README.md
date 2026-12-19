@@ -2,13 +2,33 @@
 
 Edit `questions.typ` to write questions and answers for both editions. Use `= Section title` for each section and `+ Question` for each question. Question numbers continue across sections. Indent separate paragraphs of options or solutions by two spaces to keep them in the same list item. Use native Typst syntax for equations, images, and tables.
 
-## Preview and compile
+## Use from another project
 
-Open `student.typ` or `teacher.typ` to preview an edition. Run these commands from the project directory to generate both PDFs.
+On Linux, run these commands once from the repository root. If `typst info` reports a different package path, use that path instead.
 
 ```sh
-typst compile student.typ
-typst compile teacher.typ
+mkdir -p ~/.local/share/typst/packages/local/worksheet
+ln -s "$PWD" ~/.local/share/typst/packages/local/worksheet/0.1.0
+```
+
+The link points to this checkout. Changes to `template.typ` and `config.typ` affect all projects using this version on recompilation.
+
+## Preview and compile
+
+Use a single `questions.typ` file in any project after registering the package. For example, to override the default title, use the following code.
+
+```typst
+#import "@local/worksheet:0.1.0": *
+#show: editions.with(title: "数学练习题")
+
+= 填空题
++ $1 + 1 =$ #blank[2]
+```
+
+Open `questions.typ` to preview the student edition. To generate both `dist/student.pdf` and `dist/teacher.pdf` in one run, enable Typst 0.15's experimental bundle export.
+
+```sh
+typst compile --features bundle --format bundle questions.typ dist
 ```
 
 The student edition leaves space for answers. The teacher edition shows answers in red in the same space. Share only `student.pdf` with students because the source files contain the answers.

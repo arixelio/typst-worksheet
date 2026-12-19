@@ -33,6 +33,21 @@
   body
 }
 
+#let editions(body, title: settings.title) = context {
+  if target() == "bundle" {
+    for edition in ("student", "teacher") {
+      document(edition + ".pdf", {
+        // Bundle documents share counters.
+        counter(heading).update(0)
+        question-number.update(0)
+        worksheet(body, title: title, teacher: edition == "teacher")
+      })
+    }
+  } else {
+    worksheet(body, title: title)
+  }
+}
+
 #let answer(body) = context {
   let result = text(fill: settings.answer-color, body)
   if teacher-mode.get() { result } else { hide(result) }
