@@ -11,7 +11,7 @@ mkdir -p ~/.local/share/typst/packages/local/worksheet
 ln -s "$PWD" ~/.local/share/typst/packages/local/worksheet/0.1.0
 ```
 
-The link points to this checkout. Changes to `template.typ` and `config.typ` affect all projects using this version on recompilation.
+The link points to this checkout. Changes to `template.typ` affect all projects using this version on recompilation.
 
 ## Preview and compile
 
@@ -45,10 +45,10 @@ The student edition leaves space for answers. The teacher edition shows answers 
 
 ## Customize the layout
 
-In `config.typ`, `option-column-width` defaults to 25 mm and `option-gap` defaults to 5 mm. This places adjacent option labels 30 mm apart.
+In `questions.typ`, `option-column-width` defaults to 35 mm and `option-gap` defaults to 5 mm. This places adjacent option labels 40 mm apart.
 
-Both editions hide the student information row by default. Set `show-student-info: true` in `config.typ` to show the class, name, and date fields together.
+Both editions hide the student information row by default. Set `show-student-info: true` in `questions.typ` to show the class, name, and date fields together.
 
-Edit the `settings` dictionary in `config.typ` to set the title, paper size, margins, fonts, text sizes, answer color, and default writing space for both editions. Use `#blank(width: 4cm)[5]` to request at least 4 cm for the entire group. A solution's `height` applies only to that solution.
+Pass a dictionary with `#show: editions.with(settings: settings)`. Edit the `settings` dictionary in `questions.typ` to set the title, paper size, margins, fonts, text sizes, answer color, and default writing space for both editions. Use `#blank(width: 4cm)[5]` to request at least 4 cm for the entire group. A solution's `height` applies only to that solution.
 
 The sample uses Noto Serif CJK SC for Chinese text and was tested with Typst 0.15.1.

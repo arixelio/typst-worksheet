@@ -1,5 +1,28 @@
 #import "template.typ": *
-#show: editions
+
+#let settings = (
+  // Shared page and text settings
+  title: "高等数学练习卷",
+  show-student-info: false,
+  paper: "a4",
+  margin: 12.7mm,
+  fonts: ("Libertinus Serif", "Noto Serif CJK SC"),
+  body-size: 12pt,
+  title-size: 20pt,
+  heading-font: "Noto Sans CJK SC",
+  heading-weight: 400,
+  heading-size: 14pt,
+  heading-below: 1.2em,
+  option-column-width: 35mm,
+  option-gap: 5mm,
+
+  // Answer styling and default writing space
+  answer-color: red,
+  blank-width: 2cm,
+  solution-height: 3cm,
+)
+
+#show: editions.with(settings: settings)
 
 #align(center)[一元微积分综合练习　·　建议用时 60 分钟　·　满分 100 分]
 
@@ -9,7 +32,7 @@
 
 + 设 $f(x) = x^x$，$x > 0$，则 $f'(2) =$ #blank(width: 4cm)[$4(1 + ln 2)$]
 
-+ 曲线 $x^2 + x y + y^2 = 3$ 在点 $(1, 1)$ 处的切线斜率为 #blank[$-1$].
++ 曲线 $x^2 + x y + y^2 = 3$ 在点 $(1, 1)$ 处的切线斜率为 #blank[$-1$]
 
 + 设 $F(x) = integral_0^(x^2) e^(-t^2) dif t$，则 $F'(x) =$ #blank(width: 3cm)[$2x e^(-x^4)$]
 
