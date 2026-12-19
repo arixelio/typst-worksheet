@@ -3,6 +3,99 @@
 
 #let teacher-mode = state("worksheet.teacher", false)
 #let question-number = counter("worksheet.question")
+#let topics = state("worksheet.topics", ())
+#let rates = state("worksheet.rates", (:))
+
+#let format-hundredths(n) = str(calc.quo(n, 100)) + "." + str(100 + calc.rem(n, 100)).slice(1)
+
+#let section-scores(location) = {
+  let headings = selector(heading.where(level: 1))
+  let next = query(headings.after(location, inclusive: false)).first(default: none)
+  let marks = selector(<worksheet-score>).after(location)
+  if next != none { marks = marks.before(next.location()) }
+  query(marks).map(it => it.value)
+}
+
+#let score(points) = [
+  #assert(points > 0, message: "Question points must be positive.")
+  #metadata(points) <worksheet-score>
+  #context {
+    let section = query(selector(heading.where(level: 1)).before(here())).last(default: none)
+    if section == none or section-scores(section.location()).any(value => value != points) {
+      [（#points 分）]
+    }
+  }
+]
+
+#let topic(points: 1, ..items) = context {
+  score(points)
+  if teacher-mode.get() {
+    let names = items.pos().flatten().map(name => {
+      if type(name) == content and name.func() == text { name.text.trim() } else { name.trim() }
+    }).dedup()
+    assert(points > 0 and names.len() > 0 and not names.contains(""), message: "Provide positive points and at least one topic.")
+    let number = question-number.get().first()
+    topics.update(rows => rows + ((number, names, points),))
+    text(size: 9pt, fill: rgb("#426078"))[【#names.join("、")】]
+    h(3pt)
+  }
+}
+
+#let topic-table() = context {
+  let rows = topics.get()
+  if rows.len() > 0 {
+    let groups = (:)
+    let total = 0
+    let by-question = rates.get()
+    let expected = 0
+    let expected-label(value) = if value == none { "—" } else {
+      format-hundredths(calc.round(value * 100))
+    }
+    for (number, names, points) in rows {
+      total += points
+      let rate = by-question.at(str(number), default: none)
+      let earned = if rate != none { points * rate }
+      expected = if expected != none and earned != none { expected + earned }
+      for name in names {
+        let group = groups.at(name, default: (numbers: (), score: 0, expected: 0))
+        group.numbers.push(str(number))
+        group.score += points / names.len()
+        group.expected = if group.expected != none and earned != none {
+          group.expected + earned / names.len()
+        }
+        groups.insert(name, group)
+      }
+    }
+    let fmt(value) = str(calc.round(value, digits: 2))
+    let mean-rate(numbers) = {
+      let values = numbers.dedup().filter(key => key in by-question).map(key => by-question.at(key))
+      if values.len() == 0 { return "—" }
+      format-hundredths(calc.round(values.sum() * 100 / values.len()))
+    }
+    let summary = groups.pairs().sorted(key: row => {
+      let value = row.last().expected
+      if value == none { calc.inf } else { -value }
+    })
+    let cells = summary.map(((name, group)) => (
+      name, group.numbers.join("、"), fmt(group.score),
+      mean-rate(group.numbers), expected-label(group.expected),
+    )).flatten()
+    block(above: 12pt, below: 5pt, sticky: true)[
+      *知识点分值分布* #h(1fr) #text(size: 9pt, fill: gray)[多知识点题按知识点均分]
+    ]
+    set text(size: 10pt)
+    table(
+      columns: (1fr, 20%, 12%, 18%, 16%),
+      align: (left, left, right, right, right),
+      inset: (x: 7pt, y: 3pt),
+      stroke: (y: 0.4pt + rgb("#cfdae1")),
+      fill: (_, y) => if y == 0 or y == groups.len() + 1 { rgb("#dfeaf1") } else if calc.even(y) { rgb("#f5f8fa") },
+      table.header([*知识点*], [*题号*], [*分值*], [*平均难度系数*], [*期望得分*]),
+      ..cells,
+      [*合计*], [#rows.len() 题], fmt(total), [—], expected-label(expected),
+    )
+  }
+}
 
 #let continuation-header(settings) = context {
   let page-no = here().page()
@@ -29,6 +122,10 @@
 #let worksheet(body, teacher: false, settings: (:), title: auto) = {
   current-settings.update(settings)
   teacher-mode.update(teacher)
+  if teacher {
+    topics.update(())
+    rates.update((:))
+  }
   let title = if title == auto { settings.at("title", default: "高等数学练习卷") } else { title }
   set page(
     paper: settings.at("paper", default: "a4"),
@@ -45,6 +142,23 @@
     size: settings.at("heading-size", default: 14pt),
   )
   show heading.where(level: 1): set block(below: settings.at("heading-below", default: 1.2em))
+  show heading.where(level: 1): it => {
+    let section = counter(heading).get().first()
+    let values = section-scores(it.location())
+    if values.len() == 0 or it.numbering == none {
+      it
+    } else {
+      let title = it.body
+      let note = ""
+      if title.func() == text and title.text.ends-with("）") and title.text.contains("（") {
+        let parts = title.text.split("（")
+        title = parts.first()
+        note = "，" + parts.slice(1).join("（").replace(regex("）$"), "")
+      }
+      let each = if values.dedup().len() == 1 { [每题 #values.first() 分，] }
+      block(sticky: true)[#numbering(it.numbering, section)#title（#(each)共 #values.sum() 分#note）]
+    }
+  }
   set par(leading: 0.8em)
   // Native lists restart at 1, so use a shared counter across sections.
   set enum(spacing: 1em, numbering: _ => context {
@@ -69,6 +183,7 @@
     [班级：#field #h(1fr) 姓名：#field #h(1fr) 日期：#field]
   }
   body
+  if teacher { topic-table() }
 }
 
 #let editions(body, settings: (:), title: auto) = context {
@@ -98,8 +213,12 @@
       ("困难", rgb("#a32936"), rgb("#ffe0e2"))
     }
     let label = if teacher-mode.get() {
-      str(calc.quo(n, 100)) + "." + str(100 + calc.rem(n, 100)).slice(1)
+      format-hundredths(n)
     } else { level }
+    if teacher-mode.get() {
+      let key = str(question-number.get().first())
+      rates.update(previous => previous + ((key): rate))
+    }
     box(
       fill: background, radius: 3pt,
       inset: (x: 4pt, y: 2pt),
