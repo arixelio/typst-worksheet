@@ -1,4 +1,5 @@
 #let current-settings = state("worksheet.settings", (:))
+#let default-answer-color = rgb("#315675")
 
 
 #let teacher-mode = state("worksheet.teacher", false)
@@ -161,15 +162,28 @@
   }
   set par(leading: 0.8em)
   // Native lists restart at 1, so use a shared counter across sections.
-  set enum(spacing: 1em, numbering: _ => context {
+  set enum(spacing: 1em, body-indent: 0.2em, number-align: left + top, numbering: _ => context {
     let previous = question-number.get().first()
     question-number.step()
     metadata("worksheet.question")
     numbering("1.", previous + 1)
   })
 
+  // Lay out each question independently so the gap follows its actual number width.
+  show enum: it => {
+    if it.children.len() <= 1 { return it }
+    let fields = it.fields()
+    let children = fields.remove("children")
+    for (index, child) in children.enumerate() {
+      enum(..fields, child)
+      if index + 1 < children.len() and it.spacing != auto {
+        v(it.spacing, weak: true)
+      }
+    }
+  }
+
   align(center, text(size: settings.at("title-size", default: 20pt), weight: "bold")[
-    #title#if teacher { text(size: settings.at("body-size", default: 12pt), fill: settings.at("answer-color", default: red))[（教师版）] }
+    #title#if teacher { text(size: settings.at("body-size", default: 12pt), fill: settings.at("answer-color", default: default-answer-color))[（教师版）] }
   ])
   let description = settings.at("description", default: none)
   if description != none and description != "" {
@@ -201,6 +215,8 @@
   }
 }
 
+#let homework = text(size: 0.85em)[\[作业\]]
+
 #let difficulty(rate) = context {
   assert(rate >= 0 and rate <= 1, message: "Expected a score rate between 0 and 1.")
   if teacher-mode.get() or current-settings.get().at("show-student-difficulty", default: true) {
@@ -229,7 +245,11 @@
 }
 
 #let answer(body) = context {
-  if teacher-mode.get() { body } else { hide(body) }
+  if teacher-mode.get() {
+    text(fill: current-settings.get().at("answer-color", default: default-answer-color), body)
+  } else {
+    hide(body)
+  }
 }
 
 #let blank(body, width: auto) = context {
@@ -247,11 +267,13 @@
 }
 
 #let selected-option = state("worksheet.selected-option", none)
-#let choice(body) = {
-  context {
-    selected-option.update((question-number.get(), body))
-  }
-  [（#box(width: 2em, align(center, answer(body)))）]
+#let choice(body) = context {
+  let letters = if type(body) == content and body.func() == text and body.text.match(regex("^[A-Z]+$")) != none {
+    body.text.clusters()
+  } else { () }
+  selected-option.update((question-number.get(), letters))
+  let width = if letters.len() > 1 { 4em } else { 2em }
+  [（#box(width: calc.max(width.to-absolute(), measure(body).width), align(center, answer(body)))）]
 }
 #let judge(correct) = choice(if correct { $checkmark$ } else { $times$ })
 
@@ -260,8 +282,9 @@
   let items = args.pos().enumerate().map(((i, item)) => {
     let letter = numbering("A", i + 1)
     let option = [#letter. #item]
-    if teacher-mode.get() and selected == (question-number.get(), [#letter]) {
-      box(stroke: 0.7pt + black, outset: (x: 3pt, y: 2pt), option)
+    if teacher-mode.get() and selected != none and selected.first() == question-number.get() and letter in selected.last() {
+      let color = current-settings.get().at("answer-color", default: default-answer-color)
+      box(stroke: 0.7pt + color, outset: (x: 3pt, y: 2pt), text(fill: color, option))
     } else {
       option
     }
@@ -278,7 +301,10 @@
 
 #let solution(body, height: auto) = context {
   if teacher-mode.get() {
-    block(width: 100%, body)
+    block(width: 100%, {
+      set text(fill: current-settings.get().at("answer-color", default: default-answer-color))
+      body
+    })
   } else {
     let space = if height == auto { current-settings.get().at("solution-height", default: 3cm) } else { height }
     block(width: 100%, height: space)[]

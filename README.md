@@ -31,7 +31,7 @@ Open `questions.typ` to preview the student edition. To generate both `dist/stud
 typst compile --features bundle --format bundle questions.typ dist
 ```
 
-The student edition leaves space for answers. The teacher edition uses the body text color for answers and draws a thin black box around each correct multiple-choice option. Share only `student.pdf` with students because the source files contain the answers.
+The student edition leaves space for answers. The teacher edition uses a muted dark blue for answers and solutions, and outlines each correct multiple-choice option in the same color. Override the color with `answer-color` in `settings`. Share only `student.pdf` with students because the source files contain the answers.
 
 ## Worksheet functions
 
@@ -41,19 +41,61 @@ The student edition leaves space for answers. The teacher edition uses the body 
 | `#difficulty(0.75)` | Place immediately after the list marker, as in `+ #difficulty(0.75)Question`, to show 简单, 中等, or 困难 to students and the numeric estimated score rate to teachers. Set `show-student-difficulty: false` in `settings` to hide labels only in the student edition. Values range from 0 to 1. Green means easy (0.80–1.00), yellow means moderate (0.60–0.79), and red means difficult (0.00–0.59). The sample rates are estimates. |
 | `#blank[5]` | All blanks under the same heading use the widest answer or requested minimum width, whichever is greater. The default minimum is 2 cm. |
 | `#choice[B]` | Places the answer letter in parentheses and boxes the matching option in the teacher edition. |
+| `#choice[ACD]` | Places multiple answer letters in wider parentheses and boxes every matching option in the teacher edition. Write the letters together without separators. |
 | `#options[One][Two][Three][Four]` | Aligns options across questions using fixed columns. If a labeled option exceeds its column or the row exceeds the available width, all options stack vertically. |
 | `#judge(true)` | Shows a check mark for `true` or a cross for `false` in the teacher edition. |
 | `#solution(height: 3cm)[Worked solution]` | Reserves writing space in the student edition (3 cm by default). Teacher solutions fit their content. |
 
-## Customize the layout
+## Settings
 
-Set `description` in the `settings` dictionary to a short introduction. Both editions center it below the title in 10.5 pt dark gray text. Omit the setting or use `""` to hide it without reserving space.
+Pass a dictionary to `editions` or `worksheet` to customize the worksheet. All settings are optional and use the template defaults when omitted.
 
-In `questions.typ`, `option-column-width` defaults to 35 mm and `option-gap` defaults to 5 mm. This places adjacent option labels 40 mm apart.
+```typst
+#let settings = (
+  title: "数学练习题",
+  description: "满分 100 分，建议用时 60 分钟。",
+  show-student-info: true,
+  answer-color: rgb("#315675"),
+  blank-width: 3cm,
+)
 
-Both editions hide the student information row by default. Set `show-student-info: true` in `questions.typ` to show the class, name, and date fields together.
+#show: editions.with(settings: settings)
+```
 
-Pass a dictionary with `#show: editions.with(settings: settings)`. Edit the `settings` dictionary in `questions.typ` to set the title, paper size, margins, fonts, text sizes, answer color, and default student writing space. Use `#blank(width: 4cm)[5]` to request at least 4 cm for the entire group. A solution's `height` overrides the student writing space for that question only.
+### Document and page
+
+| Setting | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | String or content | `"高等数学练习卷"` | Main worksheet title. An explicit `title:` argument to `editions` or `worksheet` takes precedence. |
+| `description` | String or content | `none` | Introduction centered below the title in 10.5 pt dark gray text. Use `none` or `""` to hide it without reserving space. |
+| `show-student-info` | Boolean | `false` | Show the class, name, and date fields in both editions. |
+| `show-student-difficulty` | Boolean | `true` | Show difficulty badges in the student edition. Teachers always see the numeric score rate. |
+| `paper` | String | `"a4"` | Typst paper size, such as `"a4"` or `"a5"`. |
+| `margin` | Length or dictionary | `12.7mm` | Page margins. Use a single length for all sides or a dictionary such as `(x: 15mm, y: 20mm)`. |
+
+### Typography and spacing
+
+| Setting | Type | Default | Description |
+| --- | --- | --- | --- |
+| `fonts` | Font name or array of names | `("Libertinus Serif", "Noto Serif CJK SC")` | Body font and fallback fonts, in priority order. |
+| `body-size` | Length | `12pt` | Base text size for questions and answers. |
+| `title-size` | Length | `20pt` | Main worksheet title size. |
+| `heading-font` | Font name | `"Noto Sans CJK SC"` | Font for first-level section headings and continuation headers. |
+| `heading-weight` | Integer or string | `400` | First-level section heading weight, such as `400` for regular or `700` for bold. |
+| `heading-size` | Length | `14pt` | First-level section heading size. |
+| `heading-below` | Length | `1.2em` | Vertical space below first-level section headings. |
+| `option-column-width` | Length | `35mm` | Width of each option column when options fit on one row. |
+| `option-gap` | Length | `5mm` | Horizontal gap between adjacent option columns. Together with the default column width, this places adjacent option labels 40 mm apart. |
+
+### Answers and writing space
+
+| Setting | Type | Default | Description |
+| --- | --- | --- | --- |
+| `answer-color` | Color | `rgb("#315675")` | Teacher-edition answer and solution text, correct-option outlines, and teacher-edition title suffix. The sample `questions.typ` overrides this with `red`. |
+| `blank-width` | Length | `2cm` | Default minimum width for fill-in-the-blank answers. Blanks in the same section expand to fit the widest answer or requested minimum width. |
+| `solution-height` | Length | `3cm` | Default writing-space height for each solution in the student edition. Teacher solutions fit their content. |
+
+Use `#blank(width: 4cm)[5]` to request at least 4 cm for the entire blank group. A solution's `height` overrides the student writing space for that question only.
 
 The sample uses Noto Serif CJK SC for Chinese text and was tested with Typst 0.15.1.
 
