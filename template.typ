@@ -215,7 +215,7 @@
   }
 }
 
-#let homework = text(size: 0.85em)[\[作业\]]
+#let note(body) = text(size: 0.85em)[\[#body\]]
 
 #let difficulty(rate) = context {
   assert(rate >= 0 and rate <= 1, message: "Expected a score rate between 0 and 1.")

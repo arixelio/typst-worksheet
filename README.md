@@ -37,6 +37,7 @@ The student edition leaves space for answers. The teacher edition uses a muted d
 
 | Example | Behavior |
 | --- | --- |
+| `#note[作业]` | Displays the supplied content in square brackets at 0.85 times the surrounding text size, e.g. `[作业]`, in both editions. |
 | `#topic("换元积分法", "定积分", points: 12)` | Add once per question. Only teachers see the topics and the final breakdown by topic, question number, points, average difficulty, and expected points. |
 | `#difficulty(0.75)` | Place immediately after the list marker, as in `+ #difficulty(0.75)Question`, to show 简单, 中等, or 困难 to students and the numeric estimated score rate to teachers. Set `show-student-difficulty: false` in `settings` to hide labels only in the student edition. Values range from 0 to 1. Green means easy (0.80–1.00), yellow means moderate (0.60–0.79), and red means difficult (0.00–0.59). The sample rates are estimates. |
 | `#blank[5]` | All blanks under the same heading use the widest answer or requested minimum width, whichever is greater. The default minimum is 2 cm. |
