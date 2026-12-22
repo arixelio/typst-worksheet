@@ -17,19 +17,44 @@
   query(marks).map(it => it.value)
 }
 
-#let score(points) = [
-  #assert(points > 0, message: "Question points must be positive.")
-  #metadata(points) <worksheet-score>
+#let points(value) = [
+  #assert(value > 0, message: "Question points must be positive.")
+  #metadata(value) <worksheet-score>
   #context {
     let section = query(selector(heading.where(level: 1)).before(here())).last(default: none)
-    if section == none or section-scores(section.location()).any(value => value != points) {
-      [（#points 分）]
+    if section == none or section-scores(section.location()).any(score => score != value) {
+      [（#value 分）]
     }
   }
 ]
 
-#let topic(points: 1, ..items) = context {
-  score(points)
+#let section(title, body) = [
+  #heading(level: 1, title)
+  #body
+]
+
+#let question(body, breakable: true) = {
+  block(breakable: breakable, above: 1em, below: 1em)[
+    #enum([
+      #metadata(none) <worksheet-question-start>
+      #body
+      #context {
+        let start = query(selector(<worksheet-question-start>).before(here())).last()
+        let scores = query(selector(<worksheet-score>).after(start.location()).before(here()))
+        assert(scores.len() == 1, message: "Each question must contain exactly one points(value).")
+      }
+      #metadata(none) <worksheet-question-end>
+    ])
+  ]
+}
+
+#let topic(..items) = context {
+  let start = query(selector(<worksheet-question-start>).before(here())).last(default: none)
+  assert(start != none, message: "Place topic inside a question block.")
+  let end = query(selector(<worksheet-question-end>).after(here())).first()
+  let scores = query(selector(<worksheet-score>).after(start.location()).before(end.location()))
+  assert(scores.len() == 1, message: "Each question must contain exactly one points(value).")
+  let points = scores.first().value
   if teacher-mode.get() {
     let names = items.pos().flatten().map(name => {
       if type(name) == content and name.func() == text { name.text.trim() } else { name.trim() }
@@ -37,7 +62,7 @@
     assert(points > 0 and names.len() > 0 and not names.contains(""), message: "Provide positive points and at least one topic.")
     let number = question-number.get().first()
     topics.update(rows => rows + ((number, names, points),))
-    text(size: 9pt, fill: rgb("#426078"))[【#names.join("、")】]
+    text(size: 9pt, fill: rgb("#426078"))[\[#names.join("、")\]]
     h(3pt)
   }
 }
@@ -215,32 +240,45 @@
   }
 }
 
-#let note(body) = text(size: 0.85em)[\[#body\]]
-
-#let difficulty(rate) = context {
-  assert(rate >= 0 and rate <= 1, message: "Expected a score rate between 0 and 1.")
-  if teacher-mode.get() or current-settings.get().at("show-student-difficulty", default: true) {
-    let n = calc.round(rate * 100)
-    let (level, ink, background) = if n >= 80 {
-      ("简单", rgb("#146443"), rgb("#d9f5e5"))
-    } else if n >= 60 {
-      ("中等", rgb("#795000"), rgb("#ffefb0"))
+#let note(body) = context {
+  if teacher-mode.get() {
+    let label = if type(body) == content and body.func() == text { body.text.trim() } else { body }
+    let (ink, background) = if label == "试卷" {
+      (rgb("#6941a5"), rgb("#eee5fa"))
     } else {
-      ("困难", rgb("#a32936"), rgb("#ffe0e2"))
-    }
-    let label = if teacher-mode.get() {
-      format-hundredths(n)
-    } else { level }
-    if teacher-mode.get() {
-      let key = str(question-number.get().first())
-      rates.update(previous => previous + ((key): rate))
+      (rgb("#315675"), rgb("#dfeaf1"))
     }
     box(
       fill: background, radius: 3pt,
-      inset: (x: 4pt, y: 2pt),
-      text(size: 9pt, weight: "bold", fill: ink, label),
+      height: 16pt,
+      inset: (x: 4pt, y: 0pt),
+      align(horizon, text(size: 9pt, weight: "bold", top-edge: "cap-height", bottom-edge: "baseline", fill: ink, label)),
     )
-    h(5pt)
+    h(3pt)
+  }
+}
+
+#let difficulty(rate) = context {
+  assert(rate >= 0 and rate <= 1, message: "Expected a score rate between 0 and 1.")
+  if teacher-mode.get() {
+    let n = calc.round(rate * 100)
+    let (ink, background) = if n >= 80 {
+      (rgb("#146443"), rgb("#d9f5e5"))
+    } else if n >= 60 {
+      (rgb("#795000"), rgb("#ffefb0"))
+    } else {
+      (rgb("#a32936"), rgb("#ffe0e2"))
+    }
+    let label = format-hundredths(n)
+    let key = str(question-number.get().first())
+    rates.update(previous => previous + ((key): rate))
+    box(
+      fill: background, radius: 3pt,
+      height: 16pt,
+      inset: (x: 4pt, y: 0pt),
+      align(horizon, text(size: 9pt, weight: "bold", top-edge: "cap-height", bottom-edge: "baseline", fill: ink, label)),
+    )
+    h(3pt)
   }
 }
 
