@@ -19,7 +19,7 @@ Use a single `questions.typ` file in any project after registering the package. 
 
 ```typst
 #import "@local/worksheet:0.1.0": *
-#show: editions.with(title: "数学练习题")
+#show: worksheet.with(title: "章末练习", teacher: true)
 
 #section("填空题")[
   #question[
@@ -28,7 +28,13 @@ Use a single `questions.typ` file in any project after registering the package. 
 ]
 ```
 
-Open `questions.typ` to preview the student edition. To generate both `dist/student.pdf` and `dist/teacher.pdf` in one run, enable Typst 0.15's experimental bundle export.
+Open `questions.typ` to preview the edition selected by `teacher`: `true` shows the teacher edition and `false` (the default) shows the student edition. Normal PDF export uses the same selection:
+
+```sh
+typst compile questions.typ worksheet.pdf
+```
+
+For bundle export, `worksheet` automatically generates both `dist/student.pdf` and `dist/teacher.pdf`, regardless of `teacher`. Keep the same show rule; no conditional logic is needed in your question file. Enable Typst 0.15's experimental bundle export:
 
 ```sh
 typst compile --features bundle --format bundle questions.typ dist
@@ -55,7 +61,7 @@ The student edition leaves space for answers. The teacher edition uses a muted d
 
 ## Settings
 
-Pass a dictionary to `editions` or `worksheet` to customize the worksheet. All settings are optional and use the template defaults when omitted.
+Pass a dictionary to `worksheet` to customize the worksheet. All settings are optional and use the template defaults when omitted.
 
 ```typst
 #let settings = (
@@ -66,14 +72,14 @@ Pass a dictionary to `editions` or `worksheet` to customize the worksheet. All s
   blank-width: 3cm,
 )
 
-#show: editions.with(settings: settings)
+#show: worksheet.with(teacher: true, settings: settings)
 ```
 
 ### Document and page
 
 | Setting | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | String or content | `"高等数学练习卷"` | Main worksheet title. An explicit `title:` argument to `editions` or `worksheet` takes precedence. |
+| `title` | String or content | `"高等数学练习卷"` | Main worksheet title. An explicit `title:` argument to `worksheet` takes precedence. |
 | `description` | String or content | `none` | Introduction centered below the title in 10.5 pt dark gray text. Use `none` or `""` to hide it without reserving space. |
 | `show-student-info` | Boolean | `false` | Show the class, name, and date fields in both editions. |
 | `paper` | String | `"a4"` | Typst paper size, such as `"a4"` or `"a5"`. |

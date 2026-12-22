@@ -145,7 +145,7 @@
   }
 }
 
-#let worksheet(body, teacher: false, settings: (:), title: auto) = {
+#let render-worksheet(body, teacher: false, settings: (:), title: auto) = {
   current-settings.update(settings)
   teacher-mode.update(teacher)
   if teacher {
@@ -225,18 +225,18 @@
   if teacher { topic-table() }
 }
 
-#let editions(body, settings: (:), title: auto) = context {
+#let worksheet(body, teacher: false, settings: (:), title: auto) = context {
   if target() == "bundle" {
     for edition in ("student", "teacher") {
       document(edition + ".pdf", {
         // Bundle documents share counters.
         counter(heading).update(0)
         question-number.update(0)
-        worksheet(body, settings: settings, title: title, teacher: edition == "teacher")
+        render-worksheet(body, settings: settings, title: title, teacher: edition == "teacher")
       })
     }
   } else {
-    worksheet(body, settings: settings, title: title)
+    render-worksheet(body, settings: settings, title: title, teacher: teacher)
   }
 }
 
