@@ -36,7 +36,7 @@
   solution-height: 3cm,
 )
 
-#show: worksheet.with(title: "章末练习", teacher: false, settings: settings)
+#show: worksheet.with(title: "章末练习", teacher: true, settings: settings)
 
 #section("填空题")[
   #question[

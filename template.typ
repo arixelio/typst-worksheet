@@ -33,7 +33,7 @@
   #body
 ]
 
-#let question(body, breakable: true) = {
+#let question(body, breakable: false) = {
   block(breakable: breakable, above: 1em, below: 1em)[
     #enum([
       #metadata(none) <worksheet-question-start>
@@ -41,7 +41,7 @@
       #context {
         let start = query(selector(<worksheet-question-start>).before(here())).last()
         let scores = query(selector(<worksheet-score>).after(start.location()).before(here()))
-        assert(scores.len() == 1, message: "Each question must contain exactly one points(value).")
+        assert(scores.len() <= 1 and (query(<worksheet-score>).len() == 0 or scores.len() == 1), message: "Use points(value) exactly once in every question, or omit it from all questions.")
       }
       #metadata(none) <worksheet-question-end>
     ])
@@ -53,15 +53,16 @@
   assert(start != none, message: "Place topic inside a question block.")
   let end = query(selector(<worksheet-question-end>).after(here())).first()
   let scores = query(selector(<worksheet-score>).after(start.location()).before(end.location()))
-  assert(scores.len() == 1, message: "Each question must contain exactly one points(value).")
-  let points = scores.first().value
+  assert(scores.len() <= 1 and (query(<worksheet-score>).len() == 0 or scores.len() == 1), message: "Use points(value) exactly once in every question, or omit it from all questions.")
+  let points = scores.first(default: none)
+  points = if points == none { none } else { points.value }
   if teacher-mode.get() {
     let names = items.pos().flatten().map(name => {
       if type(name) == content and name.func() == text { name.text.trim() } else { name.trim() }
     }).dedup()
-    assert(points > 0 and names.len() > 0 and not names.contains(""), message: "Provide positive points and at least one topic.")
+    assert(names.len() > 0 and not names.contains(""), message: "Provide positive points and at least one topic.")
     let number = question-number.get().first()
-    topics.update(rows => rows + ((number, names, points),))
+    if points != none { topics.update(rows => rows + ((number, names, points),)) }
     text(size: 9pt, fill: rgb("#426078"))[\[#names.join("、")\]]
     h(3pt)
   }

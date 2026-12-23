@@ -1,6 +1,6 @@
 # Typst Worksheet
 
-Edit `questions.typ` to write questions and answers for both editions. Use `#section("Section title")[...]` for each section and `#question[...]` for each complete question. Question numbers continue across sections. Put the question text, options, answers, and solutions inside the question block. Questions can span pages by default; use `#question(breakable: false)[...]` to keep a question together. Use native Typst syntax for equations, images, and tables.
+Edit `questions.typ` to write questions and answers for both editions. Use `#section("Section title")[...]` for each section and `#question[...]` for each complete question. Question numbers continue across sections. Put the question text, options, answers, and solutions inside the question block. Questions stay together by default; use `#question(breakable: true)[...]` to allow a question to span pages. Use native Typst syntax for equations, images, and tables.
 
 ## Use from another project
 
@@ -47,8 +47,8 @@ The student edition leaves space for answers. The teacher edition uses a muted d
 | Example | Behavior |
 | --- | --- |
 | `#section("填空题")[...]` | Groups questions under a numbered section heading with an automatic points total. |
-| `#question[...]` | Wraps a complete, automatically numbered question; allows page breaks by default. Use `breakable: false` to keep it together. |
-| `#points(4)` | Required exactly once per question, at the end of the question text before options or solutions. Supplies points independently of topics. |
+| `#question[...]` | Wraps a complete, automatically numbered question; keeps it together by default. Use `breakable: true` to allow page breaks. |
+| `#points(4)` | Optional for a whole worksheet: either every question has exactly one positive points entry, or every question omits it. Place it at the end of the question text before options or solutions. Supplies points independently of topics. |
 | `#note[作业]` / `#note[试卷]` | Displays a rounded badge only in the teacher edition, matching the difficulty badge size. 作业 uses blue and 试卷 uses purple. Other text uses the blue style. |
 | `#topic("换元积分法", "定积分")` | Add once per question. Only teachers see topics in square brackets, e.g. `[换元积分法、定积分]`, and the final breakdown by topic, question number, points, average difficulty, and expected points. |
 | `#difficulty(0.75)` | Place at the beginning of a question block, as in `#question[#difficulty(0.75)Question #points(4)]`, to show the numeric estimated score rate only to teachers. Student editions hide difficulty badges and notes without reserving space. Values range from 0 to 1. Green means easy (0.80–1.00), yellow means moderate (0.60–0.79), and red means difficult (0.00–0.59). The sample rates are estimates. |
@@ -113,7 +113,7 @@ The sample uses Noto Serif CJK SC for Chinese text and was tested with Typst 0.1
 
 ## Section scores
 
-Use `#section("解答题")[...]` and wrap each question in `#question[...]`. Give each question exactly one `#points(12)`, including questions without topics. Missing or duplicate points produce an error. Both editions calculate section totals from these entries. Equal scores appear once in the heading. Mixed scores appear at the end of each question’s text, with only the total in the heading. Parenthesized instructions such as `#section("选择题（每题只有一个正确选项）")[...]` are preserved. The introductory description is free text.
+Use `#section("解答题")[...]` and wrap each question in `#question[...]`. Either give every question exactly one positive `#points(12)`, including questions without topics, or omit points from every question. Mixed scored and unscored questions, duplicate points, and nonpositive points produce an error. When all points are omitted, section scores and the topic scoring table are hidden; teacher topic labels remain visible. Both editions calculate section totals from these entries. Equal scores appear once in the heading. Mixed scores appear at the end of each question’s text, with only the total in the heading. Parenthesized instructions such as `#section("选择题（每题只有一个正确选项）")[...]` are preserved. The introductory description is free text.
 
 Difficulty and note badges have the same fixed height. Difficulty, note, and topic use compact 3 pt trailing gaps. Topics retain their plain-text teacher-only style.
 
@@ -121,7 +121,7 @@ Difficulty and note badges have the same fixed height. Difficulty, note, and top
 
 The table lists topics by descending expected points, with missing estimates last. Ties follow the order in which topics first appear.
 
-Pass topic names as separate strings or as a list, e.g. `#topic(("换元积分法", "定积分"))题干…… #points(12)`. Each distinct topic receives an equal share of the question's points (6 each here). Use the same name across questions to group their numbers and scores. Write `#points(...)` exactly once for every question to match the exam. Place it at the end of the question text, before options or solutions. The total includes only tagged questions.
+Pass topic names as separate strings or as a list, e.g. `#topic(("换元积分法", "定积分"))题干…… #points(12)`. Each distinct topic receives an equal share of the question's points (6 each here). Use the same name across questions to group their numbers and scores. When scoring is enabled, write `#points(...)` exactly once for every question to match the exam. When every question omits points, no scoring table is generated. Place it at the end of the question text, before options or solutions. The total includes only tagged questions.
 
 The average difficulty column shows the arithmetic mean of the difficulty rates for each topic, rounded to two decimals. Each rated question counts once regardless of points. Unrated questions are skipped, and a dash indicates no available rating.
 
